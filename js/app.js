@@ -1,181 +1,210 @@
-// Fetch data and initialize the graph
-fetch("campus_nodes_edges.json")
-  .then((response) => response.json())
-  .then((data) => {
-    // Add nodes to the graph
-    data.nodes.forEach((node) => {
-      graph.addNode(node);
-    });
+document.addEventListener("DOMContentLoaded", function () {
+  var pathLayerGroup = L.layerGroup().addTo(window.map);
 
-    // Add edges to the graph
-    data.edges.forEach((edge) => {
-      graph.addEdge(edge);
-    });
-
-    // --------------------
-    // Group nodes by name
-    // --------------------
-    const nodesByName = {};
-
-    data.nodes.forEach((node) => {
-      if (node.name && node.name.trim() !== "") {
-        const name = node.name.trim();
-        if (!nodesByName[name]) {
-          nodesByName[name] = [];
-        }
-        nodesByName[name].push(node);
-      }
-    });
-
-    // -------------------------------
-    // Calculate average coordinates
-    // -------------------------------
-    const locationMarkers = [];
-
-    for (const name in nodesByName) {
-      const nodes = nodesByName[name];
-      const avgLat =
-        nodes.reduce((sum, node) => sum + node.lat, 0) / nodes.length;
-      const avgLng =
-        nodes.reduce((sum, node) => sum + node.lng, 0) / nodes.length;
-
-      locationMarkers.push({
-        name: name,
-        lat: avgLat,
-        lng: avgLng,
+  fetch("chandigarh_nodes_edges.json")
+    .then(function (response) {
+      if (!response.ok) throw new Error("Failed to load campus data.");
+      return response.json();
+    })
+    .then(function (data) {
+      var nodesById = {};
+      data.nodes.forEach(function (node) {
+        nodesById[node.id] = node;
       });
-    }
 
-    // ----------------------------------------
-    // Add a single marker per named location
-    // ----------------------------------------
-    locationMarkers.forEach((location) => {
-      L.marker([location.lat, location.lng])
-        .bindPopup(location.name)
-        .addTo(map);
-    });
-
-    // ----------------------------------------------------
-    // Populate the start and end select elements uniquely
-    // ----------------------------------------------------
-    const startSelect = document.getElementById("start");
-    const endSelect = document.getElementById("end");
-
-    locationMarkers.forEach((location) => {
-      const option = document.createElement("option");
-      option.value = location.name; // Use the location name as the value
-      option.text = location.name;
-      startSelect.add(option.cloneNode(true));
-      endSelect.add(option);
-    });
-
-    // ---------------------------
-    // (Optional) Draw edges on map
-    // ---------------------------
-    data.edges.forEach((edge) => {
-      const fromNode = graph.nodes.get(edge.from);
-      const toNode = graph.nodes.get(edge.to);
-
-      const latlngs = [
-        [fromNode.lat, fromNode.lng],
-        [toNode.lat, toNode.lng],
-      ];
-      L.polyline(latlngs, { color: "gray" }).addTo(map);
-    });
-
-    // -------------------------
-    // Event listener for routing
-    // -------------------------
-    document.getElementById("findRoute").addEventListener("click", () => {
-      const startName = document.getElementById("start").value;
-      const endName = document.getElementById("end").value;
-      const algorithm = document.getElementById("algorithm").value;
-      const accessibility = document.getElementById("accessibility").checked;
-
-      const startNodeIds = nodesByName[startName].map((node) => node.id);
-      const endNodeIds = nodesByName[endName].map((node) => node.id);
-
-      let shortestPath = null;
-      let shortestDistance = Infinity;
-
-      if (startName === endName) {
-        alert(
-          "Start and end locations cannot be the same. Please select different locations."
-        );
-        return;
-      }
-      // For each combination of start and end nodes
-      for (const startId of startNodeIds) {
-        for (const endId of endNodeIds) {
-          let path = [];
-          switch (algorithm) {
-            case "bfs":
-              path = bfs(graph, startId, endId);
-              break;
-            case "dfs":
-              path = dfs(graph, startId, endId);
-              break;
-            case "dijkstra":
-              path = dijkstra(graph, startId, endId, "distance", accessibility);
-              break;
-          }
-
-          if (path.length > 0) {
-            // Calculate total distance of the path
-            const totalDistance = calculatePathDistance(path);
-
-            if (totalDistance < shortestDistance) {
-              shortestDistance = totalDistance;
-              shortestPath = path;
-            }
-          }
+      var nodesByName = {};
+      data.nodes.forEach(function (node) {
+        var name = (node.name || "").trim();
+        if (name) {
+          if (!nodesByName[name]) nodesByName[name] = [];
+          nodesByName[name].push(node);
         }
+      });
+
+      var locationMarkers = Object.entries(nodesByName).map(function (entry) {
+        var name = entry[0];
+        var nodes = entry[1];
+        return {
+          name: name,
+          lat: nodes.reduce(function (s, n) {
+            return s + n.lat;
+          }, 0) / nodes.length,
+          lng: nodes.reduce(function (s, n) {
+            return s + n.lng;
+          }, 0) / nodes.length,
+        };
+      });
+
+      locationMarkers.forEach(function (loc) {
+        L.marker([loc.lat, loc.lng]).bindPopup(loc.name).addTo(window.map);
+      });
+
+      var startSelect = document.getElementById("start");
+      var endSelect = document.getElementById("end");
+
+      locationMarkers.forEach(function (loc) {
+        var option = document.createElement("option");
+        option.value = loc.name;
+        option.text = loc.name;
+        startSelect.add(option.cloneNode(true));
+        endSelect.add(option);
+      });
+
+      var edgeLayerGroup = L.layerGroup().addTo(window.map);
+      data.edges.forEach(function (edge) {
+        var fromNode = nodesById[edge.from];
+        var toNode = nodesById[edge.to];
+        if (fromNode && toNode) {
+          L.polyline(
+            [
+              [fromNode.lat, fromNode.lng],
+              [toNode.lat, toNode.lng],
+            ],
+            { color: "#aaa", weight: 2, opacity: 0.5, dashArray: "5,8" }
+          ).addTo(edgeLayerGroup);
+        }
+      });
+
+      function runPathfinding() {
+        var startName = startSelect.value;
+        var endName = endSelect.value;
+        var algorithm = document.getElementById("algorithm").value;
+        var accessibility = document.getElementById("accessibility").checked;
+
+        if (!startName || !endName || !algorithm) return;
+
+        if (startName === endName) {
+          alert("Start and end locations cannot be the same.");
+          return;
+        }
+
+        var algoSelect = document.getElementById("algorithm");
+        var algoName = algoSelect.options[algoSelect.selectedIndex].text;
+
+        var payload = {
+          start: startName,
+          end: endName,
+          algorithm: algorithm,
+          accessibility: accessibility,
+        };
+
+        fetch("/api/find-route", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .then(function (r) {
+            return r.json().then(function (body) {
+              return { ok: r.ok, status: r.status, body: body };
+            });
+          })
+          .then(function (out) {
+            if (!out.ok) {
+              pathLayerGroup.clearLayers();
+              updateResultsPanel(
+                algoName,
+                null,
+                0,
+                0
+              );
+              alert(out.body.error || "Request failed (" + out.status + ").");
+              return;
+            }
+            var res = out.body;
+            if (res.found && res.path_points && res.path_points.length) {
+              drawPathFromPoints(res.path_points);
+              updateResultsPanel(
+                algoName,
+                res.distance_m,
+                res.time_ms,
+                res.nodes_visited
+              );
+            } else {
+              pathLayerGroup.clearLayers();
+              updateResultsPanel(
+                algoName,
+                null,
+                res.time_ms,
+                res.nodes_visited
+              );
+              alert("No path found between the selected locations.");
+            }
+          })
+          .catch(function (err) {
+            console.error("Route request error:", err);
+            pathLayerGroup.clearLayers();
+            alert(
+              "Could not reach the server. Run the Python app (e.g. python app.py) and open the site from that server."
+            );
+          });
       }
 
-      if (shortestPath) {
-        drawPath(shortestPath);
-      } else {
-        alert("No path found between the selected locations.");
-      }
+      document.getElementById("findRoute").addEventListener("click", runPathfinding);
+
+      ["start", "end", "algorithm"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          if (startSelect.value && endSelect.value && document.getElementById("algorithm").value) {
+            runPathfinding();
+          }
+        });
+      });
+
+      document.getElementById("accessibility").addEventListener("change", function () {
+        if (startSelect.value && endSelect.value && document.getElementById("algorithm").value) {
+          runPathfinding();
+        }
+      });
+    })
+    .catch(function (err) {
+      console.error("Initialization error:", err);
+      alert("Failed to load campus data. Check the console for details.");
     });
-  });
 
-function calculatePathDistance(path) {
-  let totalDistance = 0;
+  function drawPathFromPoints(pathPoints) {
+    pathLayerGroup.clearLayers();
 
-  for (let i = 0; i < path.length - 1; i++) {
-    const fromNodeId = path[i];
-    const toNodeId = path[i + 1];
+    var latlngs = pathPoints.map(function (p) {
+      return [p.lat, p.lng];
+    });
 
-    const edges = graph.adjacencyList.get(fromNodeId);
+    L.polyline(latlngs, {
+      color: "#2563eb",
+      weight: 5,
+      opacity: 0.85,
+    }).addTo(pathLayerGroup);
 
-    const edge = edges.find((e) => e.to === toNodeId);
-    if (edge) {
-      totalDistance += edge.weight;
-    } else {
-      // Edge not found (this should not happen if the graph is consistent)
-      totalDistance += Infinity;
-    }
+    var first = pathPoints[0];
+    L.circleMarker([first.lat, first.lng], {
+      radius: 10,
+      color: "#16a34a",
+      fillColor: "#22c55e",
+      fillOpacity: 0.9,
+      weight: 2,
+    })
+      .bindPopup("<strong>Start:</strong> " + (first.name || "Node " + first.id))
+      .addTo(pathLayerGroup);
+
+    var last = pathPoints[pathPoints.length - 1];
+    L.circleMarker([last.lat, last.lng], {
+      radius: 10,
+      color: "#dc2626",
+      fillColor: "#ef4444",
+      fillOpacity: 0.9,
+      weight: 2,
+    })
+      .bindPopup("<strong>End:</strong> " + (last.name || "Node " + last.id))
+      .addTo(pathLayerGroup);
+
+    window.map.fitBounds(L.polyline(latlngs).getBounds().pad(0.2));
   }
 
-  return totalDistance;
-}
-
-let currentPathLayer;
-
-function drawPath(nodeIds) {
-  // Remove existing path
-  if (currentPathLayer) {
-    map.removeLayer(currentPathLayer);
+  function updateResultsPanel(algoName, distance, timeMs, nodesVisited) {
+    document.getElementById("resultAlgo").textContent = algoName;
+    document.getElementById("resultDist").textContent =
+      distance == null || distance === Infinity
+        ? "N/A"
+        : distance.toFixed(2) + " m";
+    document.getElementById("resultTime").textContent = timeMs.toFixed(3) + " ms";
+    document.getElementById("resultVisited").textContent = nodesVisited;
   }
-
-  const latlngs = nodeIds.map((nodeId) => {
-    const node = graph.nodes.get(nodeId);
-    return [node.lat, node.lng];
-  });
-
-  currentPathLayer = L.polyline(latlngs, { color: "red" }).addTo(map);
-
-  // Zoom the map to the path
-  map.fitBounds(currentPathLayer.getBounds());
-}
+});

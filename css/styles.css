@@ -1,19 +1,167 @@
-#controls {
-  position: absolute;
-  top: 10px;
-  left: 100px;
-  background: white;
-  padding: 10px;
-  z-index: 1000;
-  width: 240px;
-  font-size: 24px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-#controls select,
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+#map {
+  height: 100vh;
+  width: 100%;
+}
+
+#controls {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #fff;
+  padding: 16px 18px;
+  z-index: 1000;
+  width: 270px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+#controls h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #2563eb;
+}
+
+#controls label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 4px;
+  margin-top: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+#controls select {
+  display: block;
+  width: 100%;
+  height: 36px;
+  font-size: 14px;
+  padding: 0 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #1e293b;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+#controls select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#controls .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+#controls .checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
 #controls button {
   display: block;
-  margin-bottom: 5px;
-  width: 240px;
+  width: 100%;
   height: 40px;
-  font-size: 18px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+#controls button:hover {
+  background: #1d4ed8;
+}
+
+#controls button:active {
+  transform: scale(0.98);
+}
+
+#results {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #fff;
+  padding: 16px 18px;
+  z-index: 1000;
+  width: 250px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+#results h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #2563eb;
+}
+
+#results p {
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+#results p strong {
+  color: #1e293b;
+}
+
+#results span {
+  font-weight: 500;
+  color: #334155;
+}
+
+@media (max-width: 640px) {
+  #controls {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+
+  #results {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    font-size: 12px;
+  }
 }

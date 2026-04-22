@@ -1,6 +1,6 @@
 # 🏫 Campus Navigation System 📍
 
-A web-based navigation tool for a university campus that uses **BFS (Breadth-First Search)**, **DFS (Depth-First Search)**, and **Dijkstra’s Algorithm** to compute paths between campus locations. The project features an interactive map (powered by **Leaflet.js**) and a data processing script (in **Python**) that converts GeoJSON data into a graph of nodes and edges.
+A web-based navigation tool for a university campus that uses **BFS (Breadth-First Search)**, **DFS (Depth-First Search)**, **A* Search**, and **Greedy Best-First Search** to compute paths between campus locations. The project features an interactive map (powered by **Leaflet.js**) and a data processing script (in **Python**) that converts GeoJSON data into a graph of nodes and edges.
 
 ## Table of Contents
 - [Features](#-features)
@@ -23,7 +23,8 @@ A web-based navigation tool for a university campus that uses **BFS (Breadth-Fir
 2. **Multiple Pathfinding Algorithms**  
    - **BFS:** Finds the path by exploring all nodes at each depth before moving deeper (shortest path in terms of number of edges on an unweighted graph).  
    - **DFS:** Explores as far as possible along each branch (not guaranteed shortest route).  
-   - **Dijkstra’s Algorithm:** Computes the shortest path based on distances (weighted edges), suitable for real distances on campus.
+   - **A* Search:** Finds the optimal shortest path using distance + straight-line heuristic.
+   - **Greedy Best-First Search:** Fast heuristic-only search (not always optimal).
 
 3. **Data Processing with Python**  
    - Converts campus GeoJSON data into a graph representation (`campus_nodes_edges.json`) including node coordinates, edges, and distances.
@@ -48,7 +49,7 @@ campus-navigation/
 ├── css/
 │   └── styles.css          # Custom CSS for the UI
 ├── js/
-│   ├── algorithms.js       # Contains BFS, DFS, and Dijkstra implementations
+│   ├── algorithms.js       # Contains BFS, DFS, A*, and Best-First Search implementations
 │   ├── graph.js            # Graph class / data structure handling
 │   └── app.js              # Main application logic, map setup, event handlers
 ├── data/
@@ -72,7 +73,8 @@ campus-navigation/
 - **Algorithms:**
   - **BFS** (Breadth-First Search)
   - **DFS** (Depth-First Search)
-  - **Dijkstra’s Algorithm**
+  - **A* Search**
+  - **Greedy Best-First Search**
 
 ---
 
@@ -103,7 +105,8 @@ campus-navigation/
 2. **Choose an Algorithm:**
    - **BFS**: Explores nodes in layers; good for unweighted graphs but ignores real distances.  
    - **DFS**: Explores a single path deeply; not guaranteed shortest.  
-   - **Dijkstra’s**: Considers distances and finds the true shortest path on weighted graphs.
+   - **A* Search**: Optimal shortest path using distance + heuristic.
+   - **Greedy Best-First**: Fast heuristic-only search.
 
 3. **Click **Find Route**:**
    - The app calculates the route using your chosen algorithm.  
@@ -136,7 +139,7 @@ This project is licensed under the [MIT License](LICENSE.md) - see the `LICENSE.
 
 - **Leaflet.js:** For the interactive map components.  
 - **OpenStreetMap & GeoJSON:** For geospatial data formats.  
-- **Instructors & Peers:** For guidance and feedback on BFS, DFS, and Dijkstra’s implementations.
+- **Instructors & Peers:** For guidance and feedback on BFS, DFS, A*, and Best-First Search implementations.
 
 ---
 

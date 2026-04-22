@@ -1,0 +1,188 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "name": "Main Gate",
+      "lat": 30.7686,
+      "lng": 76.5752,
+      "accessible": true,
+      "type": "landmark"
+    },
+    {
+      "id": 2,
+      "name": "Block A",
+      "lat": 30.7692,
+      "lng": 76.5761,
+      "accessible": true,
+      "type": "academic"
+    },
+    {
+      "id": 3,
+      "name": "Block B",
+      "lat": 30.7698,
+      "lng": 76.5768,
+      "accessible": true,
+      "type": "academic"
+    },
+    {
+      "id": 4,
+      "name": "Library",
+      "lat": 30.7703,
+      "lng": 76.5759,
+      "accessible": true,
+      "type": "academic"
+    },
+    {
+      "id": 5,
+      "name": "Hostel",
+      "lat": 30.771,
+      "lng": 76.5774,
+      "accessible": true,
+      "type": "residential"
+    },
+    {
+      "id": 6,
+      "name": "Cafeteria",
+      "lat": 30.7695,
+      "lng": 76.5754,
+      "accessible": true,
+      "type": "facility"
+    },
+    {
+      "id": 7,
+      "name": "Ground",
+      "lat": 30.7679,
+      "lng": 76.5763,
+      "accessible": true,
+      "type": "recreation"
+    }
+  ],
+  "edges": [
+    {
+      "from": 1,
+      "to": 2,
+      "distance": 116,
+      "time": 83,
+      "accessible": true
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "distance": 116,
+      "time": 83,
+      "accessible": true
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "distance": 97,
+      "time": 69,
+      "accessible": true
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "distance": 97,
+      "time": 69,
+      "accessible": true
+    },
+    {
+      "from": 3,
+      "to": 5,
+      "distance": 107,
+      "time": 76,
+      "accessible": true
+    },
+    {
+      "from": 5,
+      "to": 3,
+      "distance": 107,
+      "time": 76,
+      "accessible": true
+    },
+    {
+      "from": 2,
+      "to": 4,
+      "distance": 132,
+      "time": 94,
+      "accessible": true
+    },
+    {
+      "from": 4,
+      "to": 2,
+      "distance": 132,
+      "time": 94,
+      "accessible": true
+    },
+    {
+      "from": 2,
+      "to": 6,
+      "distance": 75,
+      "time": 54,
+      "accessible": true
+    },
+    {
+      "from": 6,
+      "to": 2,
+      "distance": 75,
+      "time": 54,
+      "accessible": true
+    },
+    {
+      "from": 1,
+      "to": 7,
+      "distance": 111,
+      "time": 79,
+      "accessible": true
+    },
+    {
+      "from": 7,
+      "to": 1,
+      "distance": 111,
+      "time": 79,
+      "accessible": true
+    },
+    {
+      "from": 7,
+      "to": 6,
+      "distance": 211,
+      "time": 151,
+      "accessible": true
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "distance": 211,
+      "time": 151,
+      "accessible": true
+    },
+    {
+      "from": 4,
+      "to": 6,
+      "distance": 95,
+      "time": 68,
+      "accessible": true
+    },
+    {
+      "from": 6,
+      "to": 4,
+      "distance": 95,
+      "time": 68,
+      "accessible": true
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "distance": 173,
+      "time": 124,
+      "accessible": true
+    },
+    {
+      "from": 5,
+      "to": 4,
+      "distance": 173,
+      "time": 124,
+      "accessible": true
+    }
+  ]
+}
